@@ -28,15 +28,24 @@ export default function ProfilePage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editSection, setEditSection] = useState<EditSection>(null);
   const [goalsExpanded, setGoalsExpanded] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    getProfile(user.uid).then((p) => {
-      setProfile(p);
-      setLoading(false);
-    });
+    getProfile(user.uid)
+      .then((p) => {
+        setProfile(p);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to load profile:", err);
+        setError(err?.code === "permission-denied"
+          ? "Unable to access your profile. Firestore permissions may need updating."
+          : `Failed to load profile: ${err.message}`);
+        setLoading(false);
+      });
   }, [user]);
 
   const handleSave = async (updates: Partial<UserProfile>) => {
@@ -59,6 +68,20 @@ export default function ProfilePage() {
         <Header />
         <div className="flex items-center justify-center py-20">
           <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-cream-light">
+        <Header />
+        <div className="max-w-2xl mx-auto px-4 py-12 text-center">
+          <div className="bg-red-50 text-red-700 rounded-2xl p-6">
+            <h2 className="text-lg font-semibold mb-2">Error loading profile</h2>
+            <p className="text-sm">{error}</p>
+          </div>
         </div>
       </div>
     );
