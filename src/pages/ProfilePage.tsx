@@ -66,8 +66,9 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-cream-light">
         <Header />
-        <div className="flex items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
           <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-dark-lighter">Loading profile for {user?.uid?.slice(0, 8)}...</p>
         </div>
       </div>
     );
