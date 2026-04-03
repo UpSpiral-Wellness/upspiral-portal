@@ -41,9 +41,7 @@ export default function ProfilePage() {
       })
       .catch((err) => {
         console.error("Failed to load profile:", err);
-        setError(err?.code === "permission-denied"
-          ? "Unable to access your profile. Firestore permissions may need updating."
-          : `Failed to load profile: ${err.message}`);
+        setError(`${err?.code || "error"}: ${err.message} (uid: ${user.uid.slice(0, 8)}, email: ${user.email})`);
         setLoading(false);
       });
   }, [user]);
