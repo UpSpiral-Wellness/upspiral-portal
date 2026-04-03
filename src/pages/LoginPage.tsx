@@ -45,8 +45,10 @@ export default function LoginPage() {
       navigate("/");
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
-      if (code !== "auth/popup-closed-by-user") {
-        setError("Google sign-in failed. Please try again.");
+      if (code === "auth/unauthorized-domain") {
+        setError("This domain isn't authorized for Google sign-in yet. Try email/password, or use the app.");
+      } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        setError(`Google sign-in failed (${code}). Please try again.`);
       }
     }
   };
