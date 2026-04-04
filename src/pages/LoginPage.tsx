@@ -44,11 +44,16 @@ export default function LoginPage() {
       await signInWithPopup(auth, googleProvider);
       navigate("/");
     } catch (err: unknown) {
-      const code = (err as { code?: string }).code;
+      console.error("Google sign-in error:", err);
+      const firebaseErr = err as { code?: string; message?: string; customData?: Record<string, unknown> };
+      const code = firebaseErr.code;
+      const message = firebaseErr.message || String(err);
       if (code === "auth/unauthorized-domain") {
         setError("This domain isn't authorized for Google sign-in yet. Try email/password, or use the app.");
-      } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-        setError(`Google sign-in failed (${code}). Please try again.`);
+      } else if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        // User closed popup, no error needed
+      } else {
+        setError(`Google sign-in failed: ${message}`);
       }
     }
   };
