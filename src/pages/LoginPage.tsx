@@ -72,7 +72,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-5 py-12 relative overflow-auto">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-[20px] py-[48px] relative overflow-auto">
       {/* Decorative spiral background */}
       <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none">
         <img src="/assets/logo-icon.svg" alt="" className="w-[360px] h-[360px]" />
@@ -80,44 +80,44 @@ export default function LoginPage() {
 
       <div className="w-full max-w-[380px] relative z-10">
         {/* Logo + header */}
-        <div className="text-center mb-5">
-          <img src="/assets/logo-horizontal.svg" alt="UpSpiral" className="h-8 mx-auto mb-4" />
-          <h1 className="text-xl font-semibold text-white">Welcome back</h1>
-          <p className="text-text-secondary text-sm mt-0.5">Sign in to your UpSpiral account</p>
+        <div className="text-center mb-[16px]">
+          <img src="/assets/logo-horizontal.svg" alt="UpSpiral" className="h-[32px] mx-auto mb-[12px]" />
+          <h1 className="text-[20px] font-semibold text-white leading-tight">Welcome back</h1>
+          <p className="text-text-secondary text-[14px] mt-[2px]">Sign in to your UpSpiral account</p>
         </div>
 
         {/* Card */}
-        <div className="bg-surface-strong backdrop-blur-sm rounded-2xl border border-white/15 p-5">
+        <div className="bg-surface-strong backdrop-blur-sm rounded-2xl border border-white/15 px-[18px] py-[20px]">
           {error && (
-            <div className="bg-error/15 text-error text-sm rounded-lg p-2.5 mb-3 border border-error/20">
+            <div className="bg-error/15 text-error text-[14px] rounded-lg p-[10px] mb-[12px] border border-error/20">
               {error}
             </div>
           )}
           {resetSent && (
-            <div className="bg-success/15 text-success text-sm rounded-lg p-2.5 mb-3 border border-success/20">
+            <div className="bg-success/15 text-success text-[14px] rounded-lg p-[10px] mb-[12px] border border-success/20">
               Password reset email sent! Check your inbox.
             </div>
           )}
 
-          <form onSubmit={handleEmail} className="space-y-3">
+          <form onSubmit={handleEmail} className="flex flex-col gap-[10px]">
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Email</label>
+              <label className="block text-[14px] font-medium text-white mb-[4px]">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition"
+                className="w-full px-[14px] py-[10px] rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition text-[16px]"
                 placeholder="you@example.com"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white mb-1">Password</label>
+              <label className="block text-[14px] font-medium text-white mb-[4px]">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition"
+                className="w-full px-[14px] py-[10px] rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition text-[16px]"
                 placeholder="Your password"
                 required
               />
@@ -126,60 +126,56 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-accent text-primary-deep font-semibold hover:bg-accent-light transition disabled:opacity-50 cursor-pointer"
+              className="w-full py-[10px] rounded-xl bg-accent text-primary-deep font-semibold text-[16px] hover:bg-accent-light transition disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <div className="mt-2 text-center">
+          <div className="mt-[6px] text-center">
             <button
               onClick={handleReset}
-              className="text-sm text-accent hover:text-accent-light transition cursor-pointer"
+              className="text-[14px] text-accent hover:text-accent-light transition cursor-pointer"
             >
               Forgot password?
             </button>
           </div>
 
-          <div className="relative my-4">
+          <div className="relative my-[12px]">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-white/15" />
             </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-3 bg-surface-strong text-text-muted">or</span>
+            <div className="relative flex justify-center text-[13px]">
+              <span className="px-[12px] bg-surface-strong text-text-muted">or</span>
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="flex flex-col gap-[8px]">
             <button
               onClick={() => handleOAuthSignIn(googleProvider, "Google")}
-              className="w-full py-2.5 rounded-xl border border-white/15 bg-surface hover:bg-surface-hover text-white font-medium relative flex items-center justify-center transition cursor-pointer"
+              className="w-full py-[10px] rounded-xl border border-white/15 bg-surface hover:bg-surface-hover text-white font-medium text-[15px] flex items-center justify-center gap-[10px] transition cursor-pointer"
             >
-              <span className="absolute left-4 flex items-center">
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                </svg>
-              </span>
+              <svg className="shrink-0" width="18" height="18" viewBox="0 0 24 24">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+              </svg>
               Continue with Google
             </button>
 
             <button
               onClick={() => handleOAuthSignIn(appleProvider, "Apple")}
-              className="w-full py-2.5 rounded-xl border border-white/15 bg-surface hover:bg-surface-hover text-white font-medium relative flex items-center justify-center transition cursor-pointer"
+              className="w-full py-[10px] rounded-xl border border-white/15 bg-surface hover:bg-surface-hover text-white font-medium text-[15px] flex items-center justify-center gap-[10px] transition cursor-pointer"
             >
-              <span className="absolute left-4 flex items-center">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-                  <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-                </svg>
-              </span>
+              <svg className="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="white">
+                <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+              </svg>
               Continue with Apple
             </button>
           </div>
 
-          <p className="text-center text-sm text-text-muted mt-4">
+          <p className="text-center text-[13px] text-text-muted mt-[14px]">
             Don't have an account?{" "}
             <a
               href="https://upspiralwellness.com/download"
