@@ -1,30 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #6B3A7D;
-  --color-primary-light: #8B5A9E;
-  --color-primary-dark: #5C3868;
-  --color-accent: #E8C5BB;
-  --color-accent-light: #F0D5CD;
-  --color-accent-dark: #D4A99E;
+  --color-primary: #7155B2;
+  --color-primary-light: #8A6FD6;
+  --color-primary-dark: #52305D;
+  --color-primary-deeper: #3a1154;
+  --color-accent: #F5C9C8;
+  --color-accent-light: #F8DDDC;
+  --color-accent-dark: #EEB5B4;
   --color-rose-muted: #C9A5AD;
   --color-rose-light: #D4B0B8;
   --color-rose-dark: #B08A94;
   --color-dark: #1A1228;
   --color-dark-light: #251A35;
   --color-dark-lighter: #352545;
+  --color-dark-surface: rgba(90, 49, 109, 0.2);
+  --color-dark-surface-hover: rgba(90, 49, 109, 0.3);
   --color-cream: #EDE0DA;
   --color-cream-light: #F5EDE8;
   --color-cream-dark: #D4C4BC;
   --color-lavender: #CDBCCD;
   --color-lavender-light: #DDD0DD;
   --color-lavender-dark: #B8A0B8;
+  --color-muted: #AE93BB;
   --font-sans: "Montserrat", system-ui, sans-serif;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-cream-light);
-  color: var(--color-dark);
+  background: linear-gradient(180deg, #1A1228 0%, #251A35 50%, #352545 100%);
+  background-attachment: fixed;
+  color: #F5EDE8;
   margin: 0;
+  min-height: 100vh;
 }
+
+/* Scrollbar styling for dark theme */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(113, 85, 178, 0.3); border-radius: 3px; }

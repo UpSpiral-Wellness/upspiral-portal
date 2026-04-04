@@ -20,11 +20,11 @@ interface Props {
 
 export default function EditModal({ section, profile, onSave, onClose, options }: Props) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-cream-dark px-6 py-4 flex items-center justify-between rounded-t-2xl">
-          <h2 className="text-lg font-semibold text-dark">{sectionTitle(section)}</h2>
-          <button onClick={onClose} className="text-dark-lighter hover:text-dark cursor-pointer"><X size={20} /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="bg-dark-light rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto border border-white/10 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-dark-light border-b border-white/10 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+          <h2 className="text-lg font-semibold text-cream-light">{sectionTitle(section)}</h2>
+          <button onClick={onClose} className="text-muted hover:text-cream-light transition cursor-pointer"><X size={20} /></button>
         </div>
         <div className="p-6">
           <ModalContent section={section} profile={profile} onSave={onSave} options={options} />
@@ -88,9 +88,9 @@ function TextEditor({ label, value, onSave }: { label: string; value: string; on
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={label}
-        className="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream-light/50 focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40"
       />
-      <button onClick={() => onSave(v)} className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer">
+      <button onClick={() => onSave(v)} className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer">
         Save
       </button>
     </div>
@@ -106,9 +106,9 @@ function TextAreaEditor({ label, value, onSave }: { label: string; value: string
         onChange={(e) => setV(e.target.value)}
         placeholder={label}
         rows={4}
-        className="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream-light/50 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+        className="w-full px-4 py-3 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
       />
-      <button onClick={() => onSave(v)} className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer">
+      <button onClick={() => onSave(v)} className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer">
         Save
       </button>
     </div>
@@ -133,14 +133,14 @@ function ChipSelector({ selected, options, onSave }: { selected: string[]; optio
             className={`px-3 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${
               sel.has(opt)
                 ? "bg-primary text-white"
-                : "bg-cream-light text-dark-lighter hover:bg-cream"
+                : "bg-dark-surface text-muted hover:bg-dark-surface-hover hover:text-cream-light"
             }`}
           >
             {opt}
           </button>
         ))}
       </div>
-      <button onClick={() => onSave([...sel])} className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer">
+      <button onClick={() => onSave([...sel])} className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer">
         Save
       </button>
     </div>
@@ -170,17 +170,17 @@ function GoalEditor({ goals, onSave }: { goals: Goal[]; onSave: (v: Goal[]) => v
     <div className="space-y-4">
       <div className="space-y-2 max-h-60 overflow-y-auto">
         {list.filter((g) => g.isActive).map((g) => (
-          <div key={g.id} className="flex items-center gap-2 bg-cream-light/50 rounded-lg px-3 py-2">
+          <div key={g.id} className="flex items-center gap-2 bg-dark-surface rounded-lg px-3 py-2">
             <button
               onClick={() => toggleType(g.id)}
               className={`shrink-0 text-xs px-2 py-0.5 rounded-full cursor-pointer ${
-                g.type === "long-term" ? "bg-primary/20 text-primary" : "bg-accent/50 text-dark-lighter"
+                g.type === "long-term" ? "bg-primary/30 text-primary-light" : "bg-accent/20 text-accent"
               }`}
             >
               {g.type === "long-term" ? "Long" : "Short"}
             </button>
-            <p className="flex-1 text-sm text-dark">{g.text}</p>
-            <button onClick={() => removeGoal(g.id)} className="text-dark-lighter hover:text-red-500 cursor-pointer">
+            <p className="flex-1 text-sm text-cream-light">{g.text}</p>
+            <button onClick={() => removeGoal(g.id)} className="text-muted hover:text-red-400 transition cursor-pointer">
               <Trash2 size={14} />
             </button>
           </div>
@@ -193,22 +193,22 @@ function GoalEditor({ goals, onSave }: { goals: Goal[]; onSave: (v: Goal[]) => v
           onChange={(e) => setNewText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addGoal()}
           placeholder="Add a new goal..."
-          className="flex-1 px-4 py-2 rounded-xl border border-cream-dark bg-cream-light/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="flex-1 px-4 py-2 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
         />
         <select
           value={newType}
           onChange={(e) => setNewType(e.target.value as "short-term" | "long-term")}
-          className="px-3 py-2 rounded-xl border border-cream-dark bg-cream-light/50 text-sm cursor-pointer"
+          className="px-3 py-2 rounded-xl border border-white/10 bg-dark/60 text-cream-light text-sm cursor-pointer"
         >
           <option value="short-term">Short</option>
           <option value="long-term">Long</option>
         </select>
-        <button onClick={addGoal} className="p-2 bg-primary text-white rounded-xl hover:bg-primary-dark cursor-pointer">
+        <button onClick={addGoal} className="p-2 bg-primary text-white rounded-xl hover:bg-primary-dark transition cursor-pointer">
           <Plus size={18} />
         </button>
       </div>
 
-      <button onClick={() => onSave(list)} className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer">
+      <button onClick={() => onSave(list)} className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer">
         Save Goals
       </button>
     </div>
@@ -229,9 +229,9 @@ function ListEditor({ items, onSave, placeholder }: { items: string[]; onSave: (
     <div className="space-y-4">
       <div className="space-y-2 max-h-60 overflow-y-auto">
         {list.map((item, i) => (
-          <div key={i} className="flex items-center gap-2 bg-cream-light/50 rounded-lg px-3 py-2">
-            <p className="flex-1 text-sm text-dark">{item}</p>
-            <button onClick={() => setList(list.filter((_, j) => j !== i))} className="text-dark-lighter hover:text-red-500 cursor-pointer">
+          <div key={i} className="flex items-center gap-2 bg-dark-surface rounded-lg px-3 py-2">
+            <p className="flex-1 text-sm text-cream-light">{item}</p>
+            <button onClick={() => setList(list.filter((_, j) => j !== i))} className="text-muted hover:text-red-400 transition cursor-pointer">
               <X size={14} />
             </button>
           </div>
@@ -244,14 +244,14 @@ function ListEditor({ items, onSave, placeholder }: { items: string[]; onSave: (
           onChange={(e) => setNewItem(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder={placeholder}
-          className="flex-1 px-4 py-2 rounded-xl border border-cream-dark bg-cream-light/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="flex-1 px-4 py-2 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
         />
-        <button onClick={add} className="p-2 bg-primary text-white rounded-xl hover:bg-primary-dark cursor-pointer">
+        <button onClick={add} className="p-2 bg-primary text-white rounded-xl hover:bg-primary-dark transition cursor-pointer">
           <Plus size={18} />
         </button>
       </div>
 
-      <button onClick={() => onSave(list)} className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer">
+      <button onClick={() => onSave(list)} className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer">
         Save
       </button>
     </div>
@@ -270,7 +270,7 @@ function MeditationEditor({ prefs, onSave }: {
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-dark mb-2">Duration: {length} min</label>
+        <label className="block text-sm font-medium text-cream-light mb-2">Duration: {length} min</label>
         <input
           type="range"
           min={1}
@@ -282,14 +282,14 @@ function MeditationEditor({ prefs, onSave }: {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-dark mb-2">Tone</label>
+        <label className="block text-sm font-medium text-cream-light mb-2">Tone</label>
         <div className="flex gap-2">
           {(["calm", "balanced", "motivational"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTone(t)}
               className={`flex-1 py-2 rounded-xl text-sm font-medium capitalize transition cursor-pointer ${
-                tone === t ? "bg-primary text-white" : "bg-cream-light text-dark-lighter hover:bg-cream"
+                tone === t ? "bg-primary text-white" : "bg-dark-surface text-muted hover:bg-dark-surface-hover hover:text-cream-light"
               }`}
             >
               {t}
@@ -305,7 +305,7 @@ function MeditationEditor({ prefs, onSave }: {
           onChange={(e) => setSpiritual(e.target.checked)}
           className="accent-primary w-4 h-4"
         />
-        <label className="text-sm text-dark">Include spiritual elements</label>
+        <label className="text-sm text-cream-light">Include spiritual elements</label>
       </div>
 
       {spiritual && (
@@ -313,13 +313,13 @@ function MeditationEditor({ prefs, onSave }: {
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Preferred term (Universe, God, Spirit...)"
-          className="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream-light/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full px-4 py-3 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
         />
       )}
 
       <button
         onClick={() => onSave({ length, tone, spiritualBoost: spiritual, spiritualTerm: term, spiritualityLevel: prefs?.spiritualityLevel })}
-        className="w-full py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-dark transition cursor-pointer"
+        className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition cursor-pointer"
       >
         Save Preferences
       </button>

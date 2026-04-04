@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" fill="none" opacity="0.06">
+  <defs>
+    <linearGradient id="spiral-grad" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#E8C5BB"/>
+      <stop offset="50%" stop-color="#8B5A9E"/>
+      <stop offset="100%" stop-color="#6B3A7D"/>
+    </linearGradient>
+  </defs>
+  <!-- Flowing upward spiral ribbon, matching the logo style -->
+  <path d="M200 560 C120 520, 80 460, 100 400 C120 340, 220 320, 260 280 C300 240, 260 180, 200 170 C140 160, 100 200, 120 250 C140 300, 200 310, 240 280"
+        stroke="url(#spiral-grad)" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <path d="M240 280 C280 250, 300 200, 280 150 C260 100, 200 70, 160 80 C120 90, 100 130, 120 160 C140 190, 180 200, 210 180"
+        stroke="url(#spiral-grad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <path d="M210 180 C240 160, 260 120, 240 90 C220 60, 180 50, 160 65 C140 80, 145 110, 165 120 C185 130, 205 115, 210 95"
+        stroke="url(#spiral-grad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M210 95 C215 75, 200 55, 185 55 C170 55, 160 70, 170 82 C180 94, 195 90, 198 78"
+        stroke="url(#spiral-grad)" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>
