@@ -45,6 +45,10 @@
   --font-sans: "Montserrat", system-ui, sans-serif;
 }
 
+html {
+  font-size: 18px;
+}
+
 body {
   font-family: var(--font-sans);
   background: linear-gradient(180deg, #52305D 0%, #6A5C86 50%, #9A8BB8 100%);
