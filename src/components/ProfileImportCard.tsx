@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Sparkles, Copy, ChevronDown, ChevronUp, Check, X, Loader2, Trash2, ArrowLeftRight } from "lucide-react";
+import { useState, useRef, useCallback } from "react";
+import { Sparkles, Copy, ChevronDown, ChevronUp, Check, X, Loader2, Trash2, GripVertical } from "lucide-react";
 import { parseProfileImport, getExtractionPrompt } from "../lib/profile-import";
 import type { UserProfile, Goal } from "../types/UserProfile";
 
@@ -294,20 +294,26 @@ function GoalPreview({ goals, onChange }: { goals: Goal[]; onChange: (goals: Goa
     <div className="space-y-3">
       {shortGoals.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-text-muted uppercase tracking-wide mb-1.5">Short-term</p>
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="text-xs font-medium text-text-muted uppercase tracking-wide">Short-term</p>
+            <p className="text-xs text-text-disabled italic">hold & drag to switch</p>
+          </div>
           <div className="space-y-1.5">
             {shortGoals.map((g) => (
-              <GoalRow key={g.id} goal={g} onToggle={() => toggleType(g.id)} onRemove={() => remove(g.id)} />
+              <DraggableGoal key={g.id} goal={g} onToggle={() => toggleType(g.id)} onRemove={() => remove(g.id)} />
             ))}
           </div>
         </div>
       )}
       {longGoals.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-text-muted uppercase tracking-wide mb-1.5">Long-term</p>
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="text-xs font-medium text-text-muted uppercase tracking-wide">Long-term</p>
+            {shortGoals.length === 0 && <p className="text-xs text-text-disabled italic">hold & drag to switch</p>}
+          </div>
           <div className="space-y-1.5">
             {longGoals.map((g) => (
-              <GoalRow key={g.id} goal={g} onToggle={() => toggleType(g.id)} onRemove={() => remove(g.id)} />
+              <DraggableGoal key={g.id} goal={g} onToggle={() => toggleType(g.id)} onRemove={() => remove(g.id)} />
             ))}
           </div>
         </div>
@@ -316,23 +322,87 @@ function GoalPreview({ goals, onChange }: { goals: Goal[]; onChange: (goals: Goa
   );
 }
 
-function GoalRow({ goal, onToggle, onRemove }: { goal: Goal; onToggle: () => void; onRemove: () => void }) {
+const DRAG_THRESHOLD = 50;
+
+function DraggableGoal({ goal, onToggle, onRemove }: { goal: Goal; onToggle: () => void; onRemove: () => void }) {
+  const [translateY, setTranslateY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startY = useRef(0);
+  const hasCrossedThreshold = Math.abs(translateY) > DRAG_THRESHOLD;
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    // Only respond to the grip handle area
+    const target = e.target as HTMLElement;
+    if (!target.closest("[data-drag-handle]")) return;
+
+    e.preventDefault();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    startY.current = e.clientY;
+    setIsDragging(true);
+    setTranslateY(0);
+  }, []);
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    setTranslateY(e.clientY - startY.current);
+  }, [isDragging]);
+
+  const onPointerUp = useCallback(() => {
+    if (!isDragging) return;
+    if (Math.abs(translateY) > DRAG_THRESHOLD) {
+      onToggle();
+    }
+    setTranslateY(0);
+    setIsDragging(false);
+  }, [isDragging, translateY, onToggle]);
+
   return (
-    <div className="flex items-center gap-2 bg-surface rounded-lg px-3 py-2">
-      <button
-        onClick={onToggle}
-        title="Tap to swap category"
-        className={`shrink-0 text-xs px-2 py-0.5 rounded-full cursor-pointer flex items-center gap-1 ${
-          goal.type === "long-term" ? "bg-primary-light/30 text-primary-light" : "bg-accent/20 text-accent"
-        }`}
+    <div
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      className="select-none"
+      style={{
+        transform: isDragging ? `translateY(${translateY}px) scale(${isDragging ? 1.03 : 1})` : undefined,
+        transition: isDragging ? "none" : "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
+        zIndex: isDragging ? 100 : undefined,
+        position: "relative",
+      }}
+    >
+      <div
+        className="flex items-center gap-2 rounded-lg px-3 py-2.5 transition-colors"
+        style={{
+          backgroundColor: hasCrossedThreshold
+            ? "rgba(168, 230, 207, 0.15)"  // Green hint like the app
+            : "rgba(90, 49, 109, 0.3)",     // Default purple surface
+        }}
       >
-        <ArrowLeftRight size={10} />
-        {goal.type === "long-term" ? "Long" : "Short"}
-      </button>
-      <p className="flex-1 text-sm text-white">{goal.text}</p>
-      <button onClick={onRemove} className="text-text-muted hover:text-error transition cursor-pointer p-1">
-        <Trash2 size={16} />
-      </button>
+        {/* Drag handle */}
+        <div data-drag-handle className="shrink-0 cursor-grab active:cursor-grabbing touch-none p-1 -ml-1">
+          <GripVertical size={18} className="text-text-muted" />
+        </div>
+
+        {/* Type badge */}
+        <span
+          className={`shrink-0 text-xs px-2 py-0.5 rounded ${
+            goal.type === "long-term"
+              ? "bg-accent-dark/30 text-accent"
+              : "bg-primary/50 text-primary-light"
+          }`}
+        >
+          {goal.type === "long-term" ? "Long" : "Short"}
+        </span>
+
+        {/* Goal text */}
+        <p className="flex-1 text-sm text-white line-clamp-2">{goal.text}</p>
+
+        {/* Remove */}
+        <button onClick={onRemove} className="shrink-0 text-text-muted hover:text-error transition cursor-pointer p-1">
+          <Trash2 size={16} />
+        </button>
+      </div>
     </div>
   );
 }
