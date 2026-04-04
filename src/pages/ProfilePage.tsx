@@ -215,25 +215,15 @@ export default function ProfilePage() {
           )}
         </Section>
 
-        {/* Meditation preferences */}
-        <Section icon={<Timer size={18} />} title="Meditation Preferences" onEdit={() => setEditSection("meditation")}>
-          <div className="grid grid-cols-2 gap-3 text-sm">
+        {/* Meditation preferences — only show if spiritual boost is set */}
+        {profile.meditationPreferences?.spiritualBoost && (
+          <Section icon={<Timer size={18} />} title="Meditation Preferences" onEdit={() => setEditSection("meditation")}>
             <div>
-              <p className="text-text-muted text-xs">Duration</p>
-              <p className="text-white font-medium">{profile.meditationPreferences?.length ?? 5} min</p>
+              <p className="text-text-muted text-xs">Spiritual term</p>
+              <p className="text-white font-medium">{profile.meditationPreferences.spiritualTerm ?? "Universe"}</p>
             </div>
-            <div>
-              <p className="text-text-muted text-xs">Tone</p>
-              <p className="text-white font-medium capitalize">{profile.meditationPreferences?.tone ?? "balanced"}</p>
-            </div>
-            {profile.meditationPreferences?.spiritualBoost && (
-              <div>
-                <p className="text-text-muted text-xs">Spiritual term</p>
-                <p className="text-white font-medium">{profile.meditationPreferences.spiritualTerm ?? "Universe"}</p>
-              </div>
-            )}
-          </div>
-        </Section>
+          </Section>
+        )}
 
         {/* Loved ones */}
         <Section icon={<Heart size={18} />} title="Loved Ones" onEdit={() => setEditSection("lovedOnes")}>
