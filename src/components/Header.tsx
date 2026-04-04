@@ -5,7 +5,7 @@ export default function Header() {
   const { user, logout } = useAuth();
 
   return (
-    <header className="bg-dark/80 backdrop-blur-md border-b border-white/5 sticky top-0 z-40">
+    <header className="bg-nav/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
       <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img src="/assets/logo-full.svg" alt="UpSpiral" className="h-9" />
@@ -13,13 +13,13 @@ export default function Header() {
 
         {user && (
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-muted">
+            <div className="flex items-center gap-2 text-sm text-text-muted">
               <User size={14} />
               <span className="hidden sm:inline">{user.email}</span>
             </div>
             <button
               onClick={logout}
-              className="flex items-center gap-1.5 text-sm text-muted hover:text-accent transition cursor-pointer"
+              className="flex items-center gap-1.5 text-sm text-text-muted hover:text-accent transition cursor-pointer"
             >
               <LogOut size={14} />
               <span className="hidden sm:inline">Sign out</span>

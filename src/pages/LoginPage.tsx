@@ -69,7 +69,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
       {/* Decorative spiral background */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+      <div className="absolute inset-0 flex items-center justify-center opacity-[0.06] pointer-events-none">
         <img src="/assets/spiral-bg.svg" alt="" className="w-[600px] h-[600px]" />
       </div>
 
@@ -77,42 +77,42 @@ export default function LoginPage() {
         {/* Logo + header */}
         <div className="text-center mb-8">
           <img src="/assets/logo-full.svg" alt="UpSpiral" className="h-12 mx-auto mb-6" />
-          <h1 className="text-2xl font-semibold text-cream-light">Welcome back</h1>
-          <p className="text-muted mt-1">Sign in to your UpSpiral account</p>
+          <h1 className="text-2xl font-semibold text-white">Welcome back</h1>
+          <p className="text-text-secondary mt-1">Sign in to your UpSpiral account</p>
         </div>
 
         {/* Card */}
-        <div className="bg-dark-light/60 backdrop-blur-sm rounded-2xl border border-white/10 p-8">
+        <div className="bg-surface-strong backdrop-blur-sm rounded-2xl border border-white/15 p-8">
           {error && (
-            <div className="bg-red-500/10 text-red-400 text-sm rounded-lg p-3 mb-4 border border-red-500/20">
+            <div className="bg-error/15 text-error text-sm rounded-lg p-3 mb-4 border border-error/20">
               {error}
             </div>
           )}
           {resetSent && (
-            <div className="bg-green-500/10 text-green-400 text-sm rounded-lg p-3 mb-4 border border-green-500/20">
+            <div className="bg-success/15 text-success text-sm rounded-lg p-3 mb-4 border border-success/20">
               Password reset email sent! Check your inbox.
             </div>
           )}
 
           <form onSubmit={handleEmail} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-cream-light mb-1">Email</label>
+              <label className="block text-sm font-medium text-white mb-1">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition"
+                className="w-full px-4 py-3 rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition"
                 placeholder="you@example.com"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-cream-light mb-1">Password</label>
+              <label className="block text-sm font-medium text-white mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-white/10 bg-dark/60 text-cream-light placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition"
+                className="w-full px-4 py-3 rounded-xl border border-white/15 bg-surface text-white placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition"
                 placeholder="Your password"
                 required
               />
@@ -121,7 +121,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-accent text-primary-dark font-semibold hover:bg-accent-light transition disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-accent text-primary-deep font-semibold hover:bg-accent-light transition disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
@@ -130,7 +130,7 @@ export default function LoginPage() {
           <div className="mt-3 text-center">
             <button
               onClick={handleReset}
-              className="text-sm text-primary-light hover:text-accent transition cursor-pointer"
+              className="text-sm text-accent hover:text-accent-light transition cursor-pointer"
             >
               Forgot password?
             </button>
@@ -138,16 +138,16 @@ export default function LoginPage() {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10" />
+              <div className="w-full border-t border-white/15" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-3 bg-dark-light/60 text-muted">or</span>
+              <span className="px-3 bg-surface-strong text-text-muted">or</span>
             </div>
           </div>
 
           <button
             onClick={handleGoogle}
-            className="w-full py-3 rounded-xl border border-white/10 bg-dark/40 hover:bg-dark-surface-hover text-cream-light font-medium flex items-center justify-center gap-3 transition cursor-pointer"
+            className="w-full py-3 rounded-xl border border-white/15 bg-surface hover:bg-surface-hover text-white font-medium flex items-center justify-center gap-3 transition cursor-pointer"
           >
             <svg width="20" height="20" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -158,7 +158,7 @@ export default function LoginPage() {
             Continue with Google
           </button>
 
-          <p className="text-center text-sm text-muted mt-6">
+          <p className="text-center text-sm text-text-muted mt-6">
             Don't have an account?{" "}
             <a
               href="https://upspiralwellness.com/download"

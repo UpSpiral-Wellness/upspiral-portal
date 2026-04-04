@@ -1,41 +1,60 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #7155B2;
-  --color-primary-light: #8A6FD6;
-  --color-primary-dark: #52305D;
-  --color-primary-deeper: #3a1154;
+  /* Primary purple palette — from app theme */
+  --color-primary: #8B7EA6;
+  --color-primary-light: #9A8BB8;
+  --color-primary-dark: #7B6D96;
+  --color-primary-darker: #6A5C86;
+  --color-primary-deep: #52305D;
+
+  /* Accent pink/salmon — from app theme */
   --color-accent: #F5C9C8;
   --color-accent-light: #F8DDDC;
   --color-accent-dark: #EEB5B4;
-  --color-rose-muted: #C9A5AD;
-  --color-rose-light: #D4B0B8;
-  --color-rose-dark: #B08A94;
-  --color-dark: #1A1228;
-  --color-dark-light: #251A35;
-  --color-dark-lighter: #352545;
-  --color-dark-surface: rgba(90, 49, 109, 0.2);
-  --color-dark-surface-hover: rgba(90, 49, 109, 0.3);
-  --color-cream: #EDE0DA;
-  --color-cream-light: #F5EDE8;
-  --color-cream-dark: #D4C4BC;
-  --color-lavender: #CDBCCD;
-  --color-lavender-light: #DDD0DD;
-  --color-lavender-dark: #B8A0B8;
-  --color-muted: #AE93BB;
+
+  /* App gradient stops */
+  --color-grad-top: #52305D;
+  --color-grad-mid: #6A5C86;
+  --color-grad-bottom: #9A8BB8;
+
+  /* Surface colors — semi-transparent purple overlays matching app cards */
+  --color-surface: rgba(90, 49, 109, 0.25);
+  --color-surface-hover: rgba(90, 49, 109, 0.35);
+  --color-surface-strong: rgba(90, 49, 109, 0.5);
+
+  /* Text — from app theme */
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #E6E6E6;
+  --color-text-muted: #B3B3B3;
+  --color-text-disabled: #808080;
+  --color-text-warm: #FFD9D9;
+
+  /* Tab bar / nav */
+  --color-nav: #5A316D;
+  --color-nav-deep: #4A2659;
+
+  /* Meditation */
+  --color-meditation: #3a1154;
+
+  /* Status */
+  --color-error: #FF6B6B;
+  --color-success: #4CAF50;
+  --color-warning: #FFC107;
+
   --font-sans: "Montserrat", system-ui, sans-serif;
 }
 
 body {
   font-family: var(--font-sans);
-  background: linear-gradient(180deg, #1A1228 0%, #251A35 50%, #352545 100%);
+  background: linear-gradient(180deg, #52305D 0%, #6A5C86 50%, #9A8BB8 100%);
   background-attachment: fixed;
-  color: #F5EDE8;
+  color: #FFFFFF;
   margin: 0;
   min-height: 100vh;
 }
 
-/* Scrollbar styling for dark theme */
+/* Scrollbar styling */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(113, 85, 178, 0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
