@@ -64,7 +64,7 @@ export default function ProfileImportCard({ profile, onProfileUpdated }: Props) 
     return (
       <button
         onClick={() => setState("expanded")}
-        className="w-full bg-surface backdrop-blur-sm rounded-2xl p-5 border border-white/10 flex items-center justify-between hover:bg-surface-hover transition cursor-pointer"
+        className="w-full bg-surface backdrop-blur-sm rounded-2xl p-5 border border-[rgba(168,230,207,0.3)] flex items-center justify-between hover:bg-surface-hover transition cursor-pointer"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-surface-strong rounded-xl flex items-center justify-center">
@@ -82,7 +82,7 @@ export default function ProfileImportCard({ profile, onProfileUpdated }: Props) 
 
   if (state === "success") {
     return (
-      <div className="bg-surface backdrop-blur-sm rounded-2xl p-6 border border-white/10 text-center">
+      <div className="bg-surface backdrop-blur-sm rounded-2xl p-6 border border-[rgba(168,230,207,0.3)] text-center">
         <div className="w-14 h-14 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-3">
           <Check size={28} className="text-success" />
         </div>
@@ -93,7 +93,7 @@ export default function ProfileImportCard({ profile, onProfileUpdated }: Props) 
   }
 
   return (
-    <div className="bg-surface backdrop-blur-sm rounded-2xl p-6 border border-white/10 space-y-4">
+    <div className="bg-surface backdrop-blur-sm rounded-2xl p-6 border border-[rgba(168,230,207,0.3)] space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles size={20} className="text-accent" />
