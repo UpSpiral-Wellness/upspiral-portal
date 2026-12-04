@@ -41,9 +41,9 @@ function toAnswer(q: FormQuestion, d: Draft | undefined): AnswerValue | undefine
   if (d === undefined) return undefined;
   switch (q.type) {
     case "number": {
-      const t = String(d).trim();
-      const n = Number(t);
-      return t === "" || !Number.isFinite(n) ? undefined : n;
+      // Same parse as the app: "70,5" and "70." both count.
+      const n = parseFloat(String(d).trim().replace(",", "."));
+      return Number.isFinite(n) ? n : undefined;
     }
     case "days": {
       const set = new Set(d as string[]);
@@ -59,7 +59,7 @@ function toAnswer(q: FormQuestion, d: Draft | undefined): AnswerValue | undefine
       return blanks.some(Boolean) ? blanks : undefined;
     }
     default:
-      return String(d).trim() ? String(d) : undefined;
+      return String(d).trim() || undefined;
   }
 }
 
@@ -222,6 +222,11 @@ export default function CoachingFormPage() {
     setSubmitting(true);
     try {
       await flushAll();
+      // A failed save stays dirty (and retries); never mark it sent without it.
+      if (dirty.current.size > 0) {
+        setStatus("error");
+        return;
+      }
       const at = await submitForm(uid, formId, { hasStartedAt: hasStartedAt.current });
       hasStartedAt.current = true;
       setSubmittedAt((prev) => prev ?? at);
@@ -421,12 +426,12 @@ function QuestionField({
           {label}
           <div className="flex gap-2 mt-2 max-w-xs">
             <input
-              type="number"
+              type="text"
               inputMode="decimal"
               className={inputClass}
               value={str}
               placeholder={q.placeholder}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(e) => onChange(e.target.value.replace(/[^0-9.,-]/g, ""))}
               onBlur={onBlur}
             />
             {q.unit && <span className="shrink-0 px-3 flex items-center rounded-xl bg-white/10 text-sm text-text-secondary">{q.unit}</span>}
