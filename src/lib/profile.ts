@@ -1,57 +1,64 @@
 import { auth } from "./firebase";
 import type { UserProfile } from "../types/UserProfile";
 
-const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/upspiral-76481/databases/(default)/documents`;
+export const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/upspiral-76481/databases/(default)/documents`;
 
-async function getAuthHeaders(): Promise<Record<string, string>> {
+export async function getAuthHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
   if (!user) throw new Error("Not authenticated");
   const token = await user.getIdToken();
   return { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" };
 }
 
-function firestoreToJS(fields: Record<string, any>): Record<string, any> {
-  const result: Record<string, any> = {};
+/** A Firestore REST value (the union is wide; only the fields we decode are listed). */
+export interface FsValue {
+  stringValue?: string;
+  integerValue?: string;
+  doubleValue?: number;
+  booleanValue?: boolean;
+  nullValue?: null;
+  timestampValue?: string;
+  arrayValue?: { values?: FsValue[] };
+  mapValue?: { fields?: Record<string, FsValue> };
+}
+
+/** One Firestore REST value → plain JS (recursive, so arrays of numbers/booleans/maps decode correctly). */
+function fromFirestoreValue(v: FsValue): unknown {
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("arrayValue" in v) return (v.arrayValue?.values || []).map(fromFirestoreValue);
+  if ("mapValue" in v) return firestoreToJS(v.mapValue?.fields || {});
+  return undefined;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- callers cast to their own doc types
+export function firestoreToJS(fields: Record<string, FsValue>): Record<string, any> {
+  const result: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(fields)) {
-    if ("stringValue" in val) result[key] = val.stringValue;
-    else if ("integerValue" in val) result[key] = Number(val.integerValue);
-    else if ("doubleValue" in val) result[key] = val.doubleValue;
-    else if ("booleanValue" in val) result[key] = val.booleanValue;
-    else if ("nullValue" in val) result[key] = null;
-    else if ("arrayValue" in val) {
-      result[key] = (val.arrayValue.values || []).map((v: any) => {
-        if ("stringValue" in v) return v.stringValue;
-        if ("mapValue" in v) return firestoreToJS(v.mapValue.fields || {});
-        return v;
-      });
-    } else if ("mapValue" in val) {
-      result[key] = firestoreToJS(val.mapValue.fields || {});
-    }
+    const decoded = fromFirestoreValue(val);
+    if (decoded !== undefined) result[key] = decoded;
   }
   return result;
 }
 
-function jsToFirestore(obj: Record<string, any>): Record<string, any> {
-  const fields: Record<string, any> = {};
-  for (const [key, val] of Object.entries(obj)) {
-    if (val === null || val === undefined) fields[key] = { nullValue: null };
-    else if (typeof val === "string") fields[key] = { stringValue: val };
-    else if (typeof val === "number") fields[key] = Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-    else if (typeof val === "boolean") fields[key] = { booleanValue: val };
-    else if (Array.isArray(val)) {
-      fields[key] = {
-        arrayValue: {
-          values: val.map((v) => {
-            if (typeof v === "string") return { stringValue: v };
-            if (typeof v === "object" && v !== null) return { mapValue: { fields: jsToFirestore(v) } };
-            return { stringValue: String(v) };
-          }),
-        },
-      };
-    } else if (typeof val === "object") {
-      fields[key] = { mapValue: { fields: jsToFirestore(val) } };
-    }
-  }
+/** One plain JS value → Firestore REST value (recursive). */
+export function toFirestoreValue(val: unknown): FsValue {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === "string") return { stringValue: val };
+  if (typeof val === "number") return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+  if (typeof val === "boolean") return { booleanValue: val };
+  if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreValue) } };
+  if (typeof val === "object") return { mapValue: { fields: jsToFirestore(val as Record<string, unknown>) } };
+  return { stringValue: String(val) };
+}
+
+export function jsToFirestore(obj: object): Record<string, FsValue> {
+  const fields: Record<string, FsValue> = {};
+  for (const [key, val] of Object.entries(obj)) fields[key] = toFirestoreValue(val);
   return fields;
 }
 

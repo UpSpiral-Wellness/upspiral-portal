@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth-context";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
+import CoachingPage from "./pages/CoachingPage";
+import CoachingFormPage from "./pages/CoachingFormPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -28,6 +30,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
           <Route path="/" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/coaching" element={<ProtectedRoute><CoachingPage /></ProtectedRoute>} />
+          <Route path="/coaching/forms/:formId" element={<ProtectedRoute><CoachingFormPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
