@@ -78,32 +78,48 @@ export const WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as co
 /** choices: how many "Add your own" items a client can write (same as the app). */
 export const MAX_OWN_CHOICES = 10;
 
-/** choices: draft/answer → ticked options (option order) + own rows (raw, blanks kept). */
-export function splitChoices(q: FormQuestion, value: string[]): { ticked: string[]; own: string[] } {
+/**
+ * choices: the draft while the client edits. Kept STRUCTURED (never the flat saved array) so an own
+ * row whose text momentarily equals an option ("My family" on the way to "My family and friends")
+ * stays a row instead of vanishing into that tick. The own-vs-option merge happens only on save.
+ * `own` also carries saved items that are no longer options; with allowOther off they are not
+ * shown as rows, but they are kept through saves.
+ */
+export interface ChoicesDraft {
+  ticked: string[];
+  own: string[];
+}
+
+/** choices: saved answer → ticked options (option order) + the other items (as saved). */
+export function splitChoices(q: FormQuestion, value: string[]): ChoicesDraft {
   const options = q.options ?? [];
   const picked = new Set(value.map((v) => v.trim()));
   return { ticked: options.filter((o) => picked.has(o)), own: value.filter((v) => !options.includes(v.trim())) };
 }
 
-/** choices: ticked options (any order) + own rows → the draft value. */
-export function joinChoices(q: FormQuestion, ticked: string[], own: string[]): string[] {
-  const on = new Set(ticked);
-  return [...(q.options ?? []).filter((o) => on.has(o)), ...own];
+/**
+ * choices: draft → the saved answer. Ticked options (option order), then own items trimmed
+ * (blanks/dupes dropped). An own item equal to an option is saved as that tick. Own items cap at
+ * MAX_OWN_CHOICES when the client can add them; with allowOther off every kept item is saved.
+ */
+export function choicesAnswer(q: FormQuestion, draft: ChoicesDraft): string[] | undefined {
+  const options = q.options ?? [];
+  const on = new Set(draft.ticked);
+  const rest: string[] = [];
+  for (const raw of draft.own) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (options.includes(t)) on.add(t);
+    else if (!rest.includes(t)) rest.push(t);
+  }
+  const out = [...options.filter((o) => on.has(o)), ...(q.allowOther ? rest.slice(0, MAX_OWN_CHOICES) : rest)];
+  return out.length ? out : undefined;
 }
 
-/** choices: the saved answer = ticked options, then own items trimmed (blanks/dupes dropped, max 10). */
-export function choicesAnswer(q: FormQuestion, value: string[]): string[] | undefined {
-  const { ticked, own } = splitChoices(q, value);
-  const seen = new Set(ticked);
-  const mine: string[] = [];
-  for (const raw of own) {
-    const t = raw.trim();
-    if (!t || seen.has(t)) continue;
-    seen.add(t);
-    mine.push(t);
-  }
-  const out = [...ticked, ...(q.allowOther ? mine.slice(0, MAX_OWN_CHOICES) : [])];
-  return out.length ? out : undefined;
+/** choices: options trimmed, blanks/non-text dropped, deduped (same as the app's toQuestion). */
+export function cleanOptions(options: unknown): string[] | undefined {
+  if (!Array.isArray(options)) return undefined;
+  return Array.from(new Set(options.flatMap((o) => (typeof o === "string" && o.trim() ? [o.trim()] : []))));
 }
 
 const userPath = (uid: string) => `${FIRESTORE_BASE}/users/${uid}`;
@@ -148,7 +164,12 @@ function toForm(id: string, d: Record<string, unknown>): CoachingForm {
     title: str(d.title),
     intro: str(d.intro),
     estimatedMinutes: typeof d.estimatedMinutes === "number" ? d.estimatedMinutes : undefined,
-    sections: Array.isArray(d.sections) ? (d.sections as FormSection[]).map((s) => ({ ...s, questions: s.questions ?? [] })) : [],
+    sections: Array.isArray(d.sections)
+      ? (d.sections as FormSection[]).map((s) => ({
+          ...s,
+          questions: (s.questions ?? []).map((q) => (q.type === "choices" ? { ...q, options: cleanOptions(q.options) } : q)),
+        }))
+      : [],
     status: d.status === "archived" ? "archived" : "open",
     createdAt: str(d.createdAt),
     updatedAt: str(d.updatedAt),

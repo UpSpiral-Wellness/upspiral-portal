@@ -5,12 +5,18 @@ import Header from "../components/Header";
 import { useAuth } from "../lib/auth-context";
 import {
   getForm, saveAnswer, submitForm, sectionState, shortDate, WEEK_DAYS,
-  choicesAnswer, joinChoices, splitChoices, MAX_OWN_CHOICES,
-  type AnswerValue, type CoachingForm, type FormQuestion, type FormHints,
+  choicesAnswer, splitChoices, MAX_OWN_CHOICES,
+  type AnswerValue, type ChoicesDraft, type CoachingForm, type FormQuestion, type FormHints,
 } from "../lib/coaching";
 
-/** What the inputs hold while typing: numbers as text, lists with their empty rows. */
-type Draft = string | string[];
+/**
+ * What the inputs hold while typing: numbers as text, lists with their empty rows, choices as
+ * { ticked, own } (flattened only when saving, so an own row never turns into a tick mid-typing).
+ */
+type Draft = string | string[] | ChoicesDraft;
+
+const asChoices = (d: Draft | undefined): ChoicesDraft =>
+  d && typeof d === "object" && !Array.isArray(d) ? d : { ticked: [], own: [] };
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 const DEBOUNCE_MS = 800;
@@ -29,7 +35,7 @@ function initDraft(q: FormQuestion, saved: AnswerValue | undefined): Draft {
       return rows;
     }
     case "choices":
-      return arr;
+      return splitChoices(q, arr);
     case "sentence": {
       const blanks = Math.max(1, (q.parts?.length ?? 2) - 1);
       return Array.from({ length: blanks }, (_, i) => arr[i] ?? "");
@@ -58,7 +64,7 @@ function toAnswer(q: FormQuestion, d: Draft | undefined): AnswerValue | undefine
       return rows.length ? rows : undefined;
     }
     case "choices":
-      return choicesAnswer(q, Array.isArray(d) ? d : []);
+      return choicesAnswer(q, Array.isArray(d) ? splitChoices(q, d) : asChoices(d));
     case "sentence": {
       const blanks = (d as string[]).map((x) => x.trim());
       return blanks.some(Boolean) ? blanks : undefined;
@@ -534,7 +540,7 @@ function QuestionField({
       );
     }
     case "choices": {
-      const { ticked, own } = splitChoices(q, arr);
+      const { ticked, own } = asChoices(value);
       // Always one empty row to type into, up to MAX_OWN_CHOICES own items.
       const ownRows =
         own.length < MAX_OWN_CHOICES && (own.length === 0 || own[own.length - 1].trim() !== "") ? [...own, ""] : own;
@@ -550,7 +556,9 @@ function QuestionField({
                   type="button"
                   role="checkbox"
                   aria-checked={on}
-                  onClick={() => onChange(joinChoices(q, on ? ticked.filter((x) => x !== o) : [...ticked, o], own), true)}
+                  onClick={() =>
+                    onChange({ ticked: (q.options ?? []).filter((x) => (x === o ? !on : ticked.includes(x))), own }, true)
+                  }
                   className="w-full flex items-center gap-3 text-left px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 transition cursor-pointer"
                 >
                   <span
@@ -576,7 +584,7 @@ function QuestionField({
                     value={row}
                     aria-label={`${q.label}, your own ${i + 1}`}
                     placeholder={i === ownRows.length - 1 ? "Something else..." : undefined}
-                    onChange={(e) => onChange(joinChoices(q, ticked, ownRows.map((x, j) => (j === i ? e.target.value : x))))}
+                    onChange={(e) => onChange({ ticked, own: ownRows.map((x, j) => (j === i ? e.target.value : x)) })}
                     onBlur={onBlur}
                   />
                 ))}
