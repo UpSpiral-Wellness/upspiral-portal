@@ -4,7 +4,7 @@ import { FIRESTORE_BASE, getAuthHeaders, firestoreToJS, toFirestoreValue, type F
 // Data shapes: /home/peter/work-files/2026-12-03-coaching-forms/SPEC.md (shared with the app
 // and the coach tools — don't rename fields).
 
-export type QuestionType = "short" | "long" | "number" | "days" | "list" | "sentence";
+export type QuestionType = "short" | "long" | "number" | "days" | "list" | "sentence" | "choices";
 
 export interface FormQuestion {
   id: string;
@@ -17,6 +17,10 @@ export interface FormQuestion {
   minItems?: number;
   maxItems?: number;
   parts?: string[];
+  /** choices: the tick-box options (2-40, unique). */
+  options?: string[];
+  /** choices: show "Add your own" rows under the options. */
+  allowOther?: boolean;
 }
 
 export interface FormHints {
@@ -70,6 +74,37 @@ export interface CoachingAction {
 }
 
 export const WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+/** choices: how many "Add your own" items a client can write (same as the app). */
+export const MAX_OWN_CHOICES = 10;
+
+/** choices: draft/answer → ticked options (option order) + own rows (raw, blanks kept). */
+export function splitChoices(q: FormQuestion, value: string[]): { ticked: string[]; own: string[] } {
+  const options = q.options ?? [];
+  const picked = new Set(value.map((v) => v.trim()));
+  return { ticked: options.filter((o) => picked.has(o)), own: value.filter((v) => !options.includes(v.trim())) };
+}
+
+/** choices: ticked options (any order) + own rows → the draft value. */
+export function joinChoices(q: FormQuestion, ticked: string[], own: string[]): string[] {
+  const on = new Set(ticked);
+  return [...(q.options ?? []).filter((o) => on.has(o)), ...own];
+}
+
+/** choices: the saved answer = ticked options, then own items trimmed (blanks/dupes dropped, max 10). */
+export function choicesAnswer(q: FormQuestion, value: string[]): string[] | undefined {
+  const { ticked, own } = splitChoices(q, value);
+  const seen = new Set(ticked);
+  const mine: string[] = [];
+  for (const raw of own) {
+    const t = raw.trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    mine.push(t);
+  }
+  const out = [...ticked, ...(q.allowOther ? mine.slice(0, MAX_OWN_CHOICES) : [])];
+  return out.length ? out : undefined;
+}
 
 const userPath = (uid: string) => `${FIRESTORE_BASE}/users/${uid}`;
 

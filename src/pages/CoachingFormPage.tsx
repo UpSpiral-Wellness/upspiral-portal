@@ -5,6 +5,7 @@ import Header from "../components/Header";
 import { useAuth } from "../lib/auth-context";
 import {
   getForm, saveAnswer, submitForm, sectionState, shortDate, WEEK_DAYS,
+  choicesAnswer, joinChoices, splitChoices, MAX_OWN_CHOICES,
   type AnswerValue, type CoachingForm, type FormQuestion, type FormHints,
 } from "../lib/coaching";
 
@@ -27,6 +28,8 @@ function initDraft(q: FormQuestion, saved: AnswerValue | undefined): Draft {
       while (rows.length < (q.minItems ?? 3)) rows.push("");
       return rows;
     }
+    case "choices":
+      return arr;
     case "sentence": {
       const blanks = Math.max(1, (q.parts?.length ?? 2) - 1);
       return Array.from({ length: blanks }, (_, i) => arr[i] ?? "");
@@ -54,6 +57,8 @@ function toAnswer(q: FormQuestion, d: Draft | undefined): AnswerValue | undefine
       const rows = (d as string[]).map((x) => x.trim()).filter(Boolean);
       return rows.length ? rows : undefined;
     }
+    case "choices":
+      return choicesAnswer(q, Array.isArray(d) ? d : []);
     case "sentence": {
       const blanks = (d as string[]).map((x) => x.trim());
       return blanks.some(Boolean) ? blanks : undefined;
@@ -525,6 +530,59 @@ function QuestionField({
               </span>
             ))}
           </p>
+        </div>
+      );
+    }
+    case "choices": {
+      const { ticked, own } = splitChoices(q, arr);
+      // Always one empty row to type into, up to MAX_OWN_CHOICES own items.
+      const ownRows =
+        own.length < MAX_OWN_CHOICES && (own.length === 0 || own[own.length - 1].trim() !== "") ? [...own, ""] : own;
+      return (
+        <div data-qid={q.id}>
+          {label}
+          <div className="space-y-2 mt-2">
+            {(q.options ?? []).map((o) => {
+              const on = ticked.includes(o);
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  onClick={() => onChange(joinChoices(q, on ? ticked.filter((x) => x !== o) : [...ticked, o], own), true)}
+                  className="w-full flex items-center gap-3 text-left px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 transition cursor-pointer"
+                >
+                  <span
+                    className={`w-5 h-5 shrink-0 rounded-md border-2 flex items-center justify-center ${
+                      on ? "bg-[#9FD6B0] border-[#9FD6B0] text-primary-deep" : "border-white/60"
+                    }`}
+                  >
+                    {on && <Check size={14} strokeWidth={3} />}
+                  </span>
+                  <span className="text-sm text-white">{o}</span>
+                </button>
+              );
+            })}
+          </div>
+          {q.allowOther && (
+            <div className="mt-4">
+              <p className="text-sm font-semibold text-text-secondary">Add your own</p>
+              <div className="space-y-2 mt-2">
+                {ownRows.map((row, i) => (
+                  <input
+                    key={i}
+                    className={inputClass}
+                    value={row}
+                    aria-label={`${q.label}, your own ${i + 1}`}
+                    placeholder={i === ownRows.length - 1 ? "Something else..." : undefined}
+                    onChange={(e) => onChange(joinChoices(q, ticked, ownRows.map((x, j) => (j === i ? e.target.value : x))))}
+                    onBlur={onBlur}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       );
     }
